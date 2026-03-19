@@ -116,46 +116,38 @@ def reinig(tekst: str) -> str:
     return re.sub(r'\s+', ' ', tekst).strip()
 
 def genereer_mp3(tekst: str, stem: str, snelheid: str, toonhoogte: str) -> Path | None:
-    """Genereer MP3 via edge-tts of fallback pyttsx3, cached op hash."""
+    """Genereer MP3 via pyttsx3 (offline only), cached op hash."""
     schoon  = reinig(tekst)
     sleutel = hashlib.md5(f"{stem}|{snelheid}|{toonhoogte}|{schoon}".encode()).hexdigest()
     pad     = CACHE_DIR / f"{sleutel}.mp3"
     if not pad.exists():
-        # Probeer eerst edge-tts
         try:
-            async def _gen():
-                communicate = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
-                await asyncio.wait_for(communicate.save(str(pad)), timeout=15.0)
-            asyncio.run(_gen())
-            print(f"[TTS success] edge-tts werkt met {stem}")
-            return pad if pad.exists() else None
-        except Exception as e:
-            print(f"[TTS edge-tts failed] {e}")
-            # Fallback naar pyttsx3
-            try:
-                import pyttsx3
-                engine = pyttsx3.init()
-                
-                # Snelheid aanpassen (rate)
-                rate = engine.getProperty('rate')
-                snelheid_num = int(snelheid.replace('%', '').replace('+', '').replace('-', ''))
-                engine.setProperty('rate', rate + (snelheid_num * 2))
-                
-                # Sla op als MP3 via temp file
-                temp_file = CACHE_DIR / f"temp_{sleutel}.wav"
-                engine.save_to_file(schoon, str(temp_file))
-                engine.runAndWait()
-                
-                # Converteer WAV naar MP3 (simpele copy voor nu)
-                if temp_file.exists():
-                    temp_file.rename(pad)
-                    print(f"[TTS fallback] pyttsx3 succes met {stem}")
-                    return pad
-                else:
-                    return None
-            except Exception as e2:
-                print(f"[TTS fallback failed] {e2}")
+            import pyttsx3
+            engine = pyttsx3.init()
+            
+            # Snelheid aanpassen (rate)
+            rate = engine.getProperty('rate')
+            snelheid_num = int(snelheid.replace('%', '').replace('+', '').replace('-', ''))
+            engine.setProperty('rate', rate + (snelheid_num * 2))
+            
+            # Volume aanpassen
+            engine.setProperty('volume', 1.0)
+            
+            # Sla op als WAV en converteer naar MP3
+            temp_wav = CACHE_DIR / f"temp_{sleutel}.wav"
+            engine.save_to_file(schoon, str(temp_wav))
+            engine.runAndWait()
+            
+            # Copy WAV to MP3 (browser kan WAV afspelen)
+            if temp_wav.exists():
+                temp_wav.rename(pad)
+                print(f"[TTS offline] pyttsx3 succes: {schoon[:30]}...")
+                return pad
+            else:
                 return None
+        except Exception as e:
+            print(f"[TTS offline failed] {e}")
+            return None
     return pad if pad.exists() else None
 
 # ── Routes ────────────────────────────────────────────────────
@@ -180,11 +172,6 @@ def api_tts():
     snelheid = snelheid.replace(" ", "")
     toonhoogte = toonhoogte.replace(" ", "")
     
-    # Valideer stem
-    geldige_codes = {s["code"] for s in STEMMEN}
-    if stem not in geldige_codes:
-        stem = "nl-NL-FennaNeural"
-    
     # Validate rate and pitch format
     if not snelheid.endswith("%"):
         snelheid = "+0%"
@@ -193,8 +180,10 @@ def api_tts():
     
     pad = genereer_mp3(tekst, stem, snelheid, toonhoogte)
     if pad is None:
-        return Response("TTS mislukt. Gebruik Fenna stem of probeer opnieuw.", status=503)
-    return send_file(str(pad), mimetype="audio/mpeg", as_attachment=False)
+        return Response("TTS mislukt. Probeer opnieuw met kortere tekst.", status=503)
+    
+    # Stuur als WAV (pyttsx3 maakt WAV files)
+    return send_file(str(pad), mimetype="audio/wav", as_attachment=False)
 
 @app.route("/api/opslaan", methods=["POST"])
 def api_opslaan():
