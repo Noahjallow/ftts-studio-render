@@ -2,13 +2,13 @@
 """
 Microsoft Neural TTS Studio
 ────────────────────────────
-Vereisten:  pip install flask edge-tts
+Vereisten:  pip install flask edge-tts pyttsx3
 Starten:    python3 tts_studio.py
 Browser:    http://localhost:7860
 """
 
 from flask import Flask, request, send_file, Response, jsonify
-import edge_tts, asyncio, hashlib, os, tempfile, re, json
+import edge_tts, asyncio, hashlib, os, tempfile, re, json, pyttsx3
 from datetime import datetime
 from pathlib import Path
 
@@ -116,37 +116,45 @@ def reinig(tekst: str) -> str:
     return re.sub(r'\s+', ' ', tekst).strip()
 
 def genereer_mp3(tekst: str, stem: str, snelheid: str, toonhoogte: str) -> Path | None:
-    """Genereer MP3 via edge-tts, cached op hash. Geeft Path of None bij fout."""
+    """Genereer MP3 via edge-tts of fallback pyttsx3, cached op hash."""
     schoon  = reinig(tekst)
     sleutel = hashlib.md5(f"{stem}|{snelheid}|{toonhoogte}|{schoon}".encode()).hexdigest()
     pad     = CACHE_DIR / f"{sleutel}.mp3"
     if not pad.exists():
+        # Probeer eerst edge-tts
         try:
             async def _gen():
-                # Set proxy and timeout for Render environment
-                import os
                 communicate = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
-                # Try with timeout
-                await asyncio.wait_for(communicate.save(str(pad)), timeout=30.0)
+                await asyncio.wait_for(communicate.save(str(pad)), timeout=15.0)
             asyncio.run(_gen())
-        except asyncio.TimeoutError:
-            print(f"[TTS timeout] Stem {stem} timeout na 30 seconden")
-            return None
+            print(f"[TTS success] edge-tts werkt met {stem}")
+            return pad if pad.exists() else None
         except Exception as e:
-            print(f"[TTS fout] {e}")
-            # Try again with Fenna if failed
-            if stem != "nl-NL-FennaNeural":
-                try:
-                    fallback_stem = "nl-NL-FennaNeural"
-                    async def _fallback():
-                        communicate = edge_tts.Communicate(schoon, fallback_stem, rate="+0%", pitch="+0Hz")
-                        await asyncio.wait_for(communicate.save(str(pad)), timeout=30.0)
-                    asyncio.run(_fallback())
-                    print(f"[TTS fallback] Gebruikt {fallback_stem}")
-                except Exception as e2:
-                    print(f"[TTS fallback failed] {e2}")
+            print(f"[TTS edge-tts failed] {e}")
+            # Fallback naar pyttsx3
+            try:
+                import pyttsx3
+                engine = pyttsx3.init()
+                
+                # Snelheid aanpassen (rate)
+                rate = engine.getProperty('rate')
+                snelheid_num = int(snelheid.replace('%', '').replace('+', '').replace('-', ''))
+                engine.setProperty('rate', rate + (snelheid_num * 2))
+                
+                # Sla op als MP3 via temp file
+                temp_file = CACHE_DIR / f"temp_{sleutel}.wav"
+                engine.save_to_file(schoon, str(temp_file))
+                engine.runAndWait()
+                
+                # Converteer WAV naar MP3 (simpele copy voor nu)
+                if temp_file.exists():
+                    temp_file.rename(pad)
+                    print(f"[TTS fallback] pyttsx3 succes met {stem}")
+                    return pad
+                else:
                     return None
-            else:
+            except Exception as e2:
+                print(f"[TTS fallback failed] {e2}")
                 return None
     return pad if pad.exists() else None
 
