@@ -496,7 +496,7 @@ fetch('/api/stemmen').then(r=>r.json()).then(stemmen => {
   Object.entries(talen).forEach(([taal, lijst]) => {
     const sectie = document.createElement('div');
     sectie.className = 'taal-sectie';
-    sectie.innerHTML = `<div class="taal-label">${taal}</div><div class="stem-grid" id="grid-${taal.replace(/\s/g,'_')}"></div>`;
+    sectie.innerHTML = `<div class="taal-label">${taal}</div><div class="stem-grid" id="grid-${taal.replace(/\\s/g,'_')}"></div>`;
     container.appendChild(sectie);
     const grid = sectie.querySelector('.stem-grid');
     lijst.forEach(s => {
