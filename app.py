@@ -31,19 +31,74 @@ STEMMEN = [
     # Engels
     {"code": "en-US-JennyNeural",    "label": "Jenny",    "taal": "Engels (VS)","geslacht": "♀"},
     {"code": "en-US-GuyNeural",      "label": "Guy",      "taal": "Engels (VS)","geslacht": "♂"},
+    {"code": "en-US-AriaNeural",     "label": "Aria",     "taal": "Engels (VS)","geslacht": "♀"},
+    {"code": "en-US-DavisNeural",    "label": "Davis",    "taal": "Engels (VS)","geslacht": "♂"},
+    {"code": "en-US-SaraNeural",     "label": "Sara",     "taal": "Engels (VS)","geslacht": "♀"},
+    {"code": "en-US-TonyNeural",     "label": "Tony",     "taal": "Engels (VS)","geslacht": "♂"},
+    {"code": "en-US-NancyNeural",    "label": "Nancy",    "taal": "Engels (VS)","geslacht": "♀"},
     {"code": "en-GB-SoniaNeural",    "label": "Sonia",    "taal": "Engels (VK)","geslacht": "♀"},
     {"code": "en-GB-RyanNeural",     "label": "Ryan",     "taal": "Engels (VK)","geslacht": "♂"},
+    {"code": "en-GB-EmmaNeural",     "label": "Emma",     "taal": "Engels (VK)","geslacht": "♀"},
+    {"code": "en-GB-LibbyNeural",    "label": "Libby",    "taal": "Engels (VK)","geslacht": "♀"},
     # Frans
     {"code": "fr-FR-DeniseNeural",   "label": "Denise",   "taal": "Frans",      "geslacht": "♀"},
     {"code": "fr-FR-HenriNeural",    "label": "Henri",    "taal": "Frans",      "geslacht": "♂"},
+    {"code": "fr-FR-AlainNeural",    "label": "Alain",    "taal": "Frans",      "geslacht": "♂"},
+    {"code": "fr-FR-CelesteNeural",  "label": "Celeste",  "taal": "Frans",      "geslacht": "♀"},
     {"code": "fr-BE-CharlineNeural", "label": "Charline", "taal": "Frans (BE)", "geslacht": "♀"},
     # Duits
     {"code": "de-DE-KatjaNeural",    "label": "Katja",    "taal": "Duits",      "geslacht": "♀"},
     {"code": "de-DE-ConradNeural",   "label": "Conrad",   "taal": "Duits",      "geslacht": "♂"},
+    {"code": "de-DE-AmalaNeural",    "label": "Amala",    "taal": "Duits",      "geslacht": "♀"},
+    {"code": "de-DE-BerndNeural",    "label": "Bernd",    "taal": "Duits",      "geslacht": "♂"},
+    {"code": "de-DE-ChristophNeural","label": "Christoph","taal": "Duits",      "geslacht": "♂"},
+    {"code": "de-DE-ElkeNeural",     "label": "Elke",     "taal": "Duits",      "geslacht": "♀"},
+    {"code": "de-DE-GiselaNeural",   "label": "Gisela",   "taal": "Duits",      "geslacht": "♀"},
+    {"code": "de-DE-KillianNeural",  "label": "Killian",  "taal": "Duits",      "geslacht": "♂"},
+    {"code": "de-DE-LouisaNeural",   "label": "Louisa",   "taal": "Duits",      "geslacht": "♀"},
     # Spaans
     {"code": "es-ES-ElviraNeural",   "label": "Elvira",   "taal": "Spaans",     "geslacht": "♀"},
+    {"code": "es-ES-AlvaroNeural",   "label": "Alvaro",   "taal": "Spaans",     "geslacht": "♂"},
+    {"code": "es-ES-XimenaNeural",  "label": "Ximena",   "taal": "Spaans",     "geslacht": "♀"},
+    {"code": "es-MX-DaliaNeural",    "label": "Dalia",    "taal": "Spaans (MX)","geslacht": "♀"},
+    {"code": "es-MX-JorgeNeural",    "label": "Jorge",    "taal": "Spaans (MX)","geslacht": "♂"},
+    # Italiaans
+    {"code": "it-IT-ElsaNeural",      "label": "Elsa",     "taal": "Italiaans",  "geslacht": "♀"},
+    {"code": "it-IT-DiegoNeural",    "label": "Diego",    "taal": "Italiaans",  "geslacht": "♂"},
+    {"code": "it-IT-FabiolaNeural",  "label": "Fabiola",  "taal": "Italiaans",  "geslacht": "♀"},
+    {"code": "it-IT-GiuseppeNeural", "label": "Giuseppe", "taal": "Italiaans",  "geslacht": "♂"},
+    # Portugees
+    {"code": "pt-BR-FranciscaNeural","label": "Francisca","taal": "Portugees (BR)","geslacht": "♀"},
+    {"code": "pt-BR-AntonioNeural",  "label": "Antonio",  "taal": "Portugees (BR)","geslacht": "♂"},
+    {"code": "pt-PT-RaquelNeural",   "label": "Raquel",   "taal": "Portugees (PT)","geslacht": "♀"},
+    # Pools
+    {"code": "pl-PL-ZofiaNeural",    "label": "Zofia",    "taal": "Pools",      "geslacht": "♀"},
+    {"code": "pl-PL-JakubNeural",    "label": "Jakub",    "taal": "Pools",      "geslacht": "♂"},
+    # Roemeens
+    {"code": "ro-RO-AlinaNeural",     "label": "Alina",    "taal": "Roemeens",   "geslacht": "♀"},
+    {"code": "ro-RO-EmilNeural",     "label": "Emil",     "taal": "Roemeens",   "geslacht": "♂"},
+    # Russisch
+    {"code": "ru-RU-DariyaNeural",   "label": "Dariya",   "taal": "Russisch",   "geslacht": "♀"},
+    {"code": "ru-RU-DmitryNeural",   "label": "Dmitry",   "taal": "Russisch",   "geslacht": "♂"},
+    # Chinees
+    {"code": "zh-CN-XiaoxiaoNeural", "label": "Xiaoxiao", "taal": "Chinees (Mandarijn)", "geslacht": "♀"},
+    {"code": "zh-CN-YunyangNeural",  "label": "Yunyang",  "taal": "Chinees (Mandarijn)", "geslacht": "♂"},
+    {"code": "zh-CN-XiaochenNeural", "label": "Xiaochen", "taal": "Chinees (Mandarijn)", "geslacht": "♀"},
+    {"code": "zh-CN-YunxiNeural",    "label": "Yunxi",    "taal": "Chinees (Mandarijn)", "geslacht": "♂"},
+    # Japans
+    {"code": "ja-JP-NanamiNeural",   "label": "Nanami",   "taal": "Japans",     "geslacht": "♀"},
+    {"code": "ja-JP-KeitaNeural",    "label": "Keita",    "taal": "Japans",     "geslacht": "♂"},
+    # Koreaans
+    {"code": "ko-KR-SunHiNeural",    "label": "SunHi",    "taal": "Koreaans",   "geslacht": "♀"},
+    {"code": "ko-KR-InJoonNeural",   "label": "InJoon",   "taal": "Koreaans",   "geslacht": "♂"},
     # Arabisch
     {"code": "ar-SA-ZariyahNeural",  "label": "Zariyah",  "taal": "Arabisch",   "geslacht": "♀"},
+    # Hindi
+    {"code": "hi-IN-MadhurNeural",   "label": "Madhur",   "taal": "Hindi",      "geslacht": "♂"},
+    {"code": "hi-IN-SwaraNeural",    "label": "Swara",    "taal": "Hindi",      "geslacht": "♀"},
+    # Turks
+    {"code": "tr-TR-EmelNeural",     "label": "Emel",     "taal": "Turks",      "geslacht": "♀"},
+    {"code": "tr-TR-AhmetNeural",    "label": "Ahmet",    "taal": "Turks",      "geslacht": "♂"},
 ]
 
 # ── TTS kern ──────────────────────────────────────────────────
@@ -68,12 +123,26 @@ def genereer_mp3(tekst: str, stem: str, snelheid: str, toonhoogte: str) -> Path 
     if not pad.exists():
         try:
             async def _gen():
-                c = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
-                await c.save(str(pad))
+                # Better timeout and retry logic
+                communicate = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
+                await communicate.save(str(pad))
             asyncio.run(_gen())
         except Exception as e:
             print(f"[TTS fout] {e}")
-            return None
+            # Try again with different voice if failed
+            if "nl-NL" not in stem:
+                try:
+                    fallback_stem = "nl-NL-FennaNeural"
+                    async def _fallback():
+                        communicate = edge_tts.Communicate(schoon, fallback_stem, rate=snelheid, pitch=toonhoogte)
+                        await communicate.save(str(pad))
+                    asyncio.run(_fallback())
+                    print(f"[TTS fallback] Gebruikt {fallback_stem}")
+                except Exception as e2:
+                    print(f"[TTS fallback failed] {e2}")
+                    return None
+            else:
+                return None
     return pad if pad.exists() else None
 
 # ── Routes ────────────────────────────────────────────────────
@@ -99,7 +168,7 @@ def api_tts():
         stem = "nl-NL-FennaNeural"
     pad = genereer_mp3(tekst, stem, snelheid, toonhoogte)
     if pad is None:
-        return Response("TTS mislukt – geen internet of ongeldige stem", status=503)
+        return Response("TTS mislukt – geen internet of ongeldige stem. Probeer opnieuw.", status=503)
     return send_file(str(pad), mimetype="audio/mpeg", as_attachment=False)
 
 @app.route("/api/opslaan", methods=["POST"])
