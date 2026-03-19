@@ -123,19 +123,24 @@ def genereer_mp3(tekst: str, stem: str, snelheid: str, toonhoogte: str) -> Path 
     if not pad.exists():
         try:
             async def _gen():
-                # Better timeout and retry logic
+                # Set proxy and timeout for Render environment
+                import os
                 communicate = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
-                await communicate.save(str(pad))
+                # Try with timeout
+                await asyncio.wait_for(communicate.save(str(pad)), timeout=30.0)
             asyncio.run(_gen())
+        except asyncio.TimeoutError:
+            print(f"[TTS timeout] Stem {stem} timeout na 30 seconden")
+            return None
         except Exception as e:
             print(f"[TTS fout] {e}")
-            # Try again with different voice if failed
-            if "nl-NL" not in stem:
+            # Try again with Fenna if failed
+            if stem != "nl-NL-FennaNeural":
                 try:
                     fallback_stem = "nl-NL-FennaNeural"
                     async def _fallback():
-                        communicate = edge_tts.Communicate(schoon, fallback_stem, rate=snelheid, pitch=toonhoogte)
-                        await communicate.save(str(pad))
+                        communicate = edge_tts.Communicate(schoon, fallback_stem, rate="+0%", pitch="+0Hz")
+                        await asyncio.wait_for(communicate.save(str(pad)), timeout=30.0)
                     asyncio.run(_fallback())
                     print(f"[TTS fallback] Gebruikt {fallback_stem}")
                 except Exception as e2:
@@ -162,13 +167,25 @@ def api_tts():
     toonhoogte= request.args.get("p", "+0Hz")  # pitch: -50Hz tot +50Hz
     if not tekst:
         return Response("Geen tekst", status=400)
+    
+    # Fix rate parameter - remove extra spaces
+    snelheid = snelheid.replace(" ", "")
+    toonhoogte = toonhoogte.replace(" ", "")
+    
     # Valideer stem
     geldige_codes = {s["code"] for s in STEMMEN}
     if stem not in geldige_codes:
         stem = "nl-NL-FennaNeural"
+    
+    # Validate rate and pitch format
+    if not snelheid.endswith("%"):
+        snelheid = "+0%"
+    if not toonhoogte.endswith("Hz"):
+        toonhoogte = "+0Hz"
+    
     pad = genereer_mp3(tekst, stem, snelheid, toonhoogte)
     if pad is None:
-        return Response("TTS mislukt – geen internet of ongeldige stem. Probeer opnieuw.", status=503)
+        return Response("TTS mislukt. Gebruik Fenna stem of probeer opnieuw.", status=503)
     return send_file(str(pad), mimetype="audio/mpeg", as_attachment=False)
 
 @app.route("/api/opslaan", methods=["POST"])
