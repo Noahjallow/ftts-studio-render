@@ -8,9 +8,15 @@ Browser:    http://localhost:7860
 """
 
 from flask import Flask, request, send_file, Response, jsonify
-import edge_tts, asyncio, hashlib, os, tempfile, re, json, pyttsx3
-from datetime import datetime
 from pathlib import Path
+import hashlib
+import asyncio
+import edge_tts
+import tempfile
+import os
+import sys
+import re
+import pyttsx3
 
 app = Flask(__name__)
 
@@ -116,38 +122,48 @@ def reinig(tekst: str) -> str:
     return re.sub(r'\s+', ' ', tekst).strip()
 
 def genereer_mp3(tekst: str, stem: str, snelheid: str, toonhoogte: str) -> Path | None:
-    """Genereer MP3 via pyttsx3 (offline only), cached op hash."""
+    """Genereer MP3 via edge-tts met fallback pyttsx3."""
     schoon  = reinig(tekst)
     sleutel = hashlib.md5(f"{stem}|{snelheid}|{toonhoogte}|{schoon}".encode()).hexdigest()
     pad     = CACHE_DIR / f"{sleutel}.mp3"
     if not pad.exists():
+        # Probeer eerst edge-tts (Microsoft Neural voices)
         try:
-            import pyttsx3
-            engine = pyttsx3.init()
-            
-            # Snelheid aanpassen (rate)
-            rate = engine.getProperty('rate')
-            snelheid_num = int(snelheid.replace('%', '').replace('+', '').replace('-', ''))
-            engine.setProperty('rate', rate + (snelheid_num * 2))
-            
-            # Volume aanpassen
-            engine.setProperty('volume', 1.0)
-            
-            # Sla op als WAV en converteer naar MP3
-            temp_wav = CACHE_DIR / f"temp_{sleutel}.wav"
-            engine.save_to_file(schoon, str(temp_wav))
-            engine.runAndWait()
-            
-            # Copy WAV to MP3 (browser kan WAV afspelen)
-            if temp_wav.exists():
-                temp_wav.rename(pad)
-                print(f"[TTS offline] pyttsx3 succes: {schoon[:30]}...")
-                return pad
-            else:
-                return None
+            async def _gen():
+                communicate = edge_tts.Communicate(schoon, stem, rate=snelheid, pitch=toonhoogte)
+                await asyncio.wait_for(communicate.save(str(pad)), timeout=20.0)
+            asyncio.run(_gen())
+            print(f"[TTS success] edge-tts werkt met {stem}")
+            return pad if pad.exists() else None
         except Exception as e:
-            print(f"[TTS offline failed] {e}")
-            return None
+            print(f"[TTS edge-tts failed] {e}")
+            # Fallback naar pyttsx3
+            try:
+                engine = pyttsx3.init()
+                
+                # Snelheid aanpassen (rate)
+                rate = engine.getProperty('rate')
+                snelheid_num = int(snelheid.replace('%', '').replace('+', '').replace('-', ''))
+                engine.setProperty('rate', rate + (snelheid_num * 2))
+                
+                # Volume aanpassen
+                engine.setProperty('volume', 1.0)
+                
+                # Sla op als WAV
+                temp_wav = CACHE_DIR / f"temp_{sleutel}.wav"
+                engine.save_to_file(schoon, str(temp_wav))
+                engine.runAndWait()
+                
+                # Copy WAV to MP3
+                if temp_wav.exists():
+                    temp_wav.rename(pad)
+                    print(f"[TTS fallback] pyttsx3 succes: {schoon[:30]}...")
+                    return pad
+                else:
+                    return None
+            except Exception as e2:
+                print(f"[TTS fallback failed] {e2}")
+                return None
     return pad if pad.exists() else None
 
 # ── Routes ────────────────────────────────────────────────────
@@ -163,22 +179,21 @@ def api_stemmen():
 def api_tts():
     tekst     = request.args.get("t", "").strip()
     stem      = request.args.get("s", "nl-NL-FennaNeural")
-    snelheid  = request.args.get("r", "+0%")   # rate:  -50% tot +50%
-    toonhoogte= request.args.get("p", "+0Hz")  # pitch: -50Hz tot +50Hz
+    snelheid  = request.args.get("r", "0")   # rate: -50 tot +50
+    toonhoogte= request.args.get("p", "0")  # pitch: -50 tot +50
     if not tekst:
         return Response("Geen tekst", status=400)
     
-    # Fix rate parameter - remove extra spaces
-    snelheid = snelheid.replace(" ", "")
-    toonhoogte = toonhoogte.replace(" ", "")
+    # Build proper format from plain numbers
+    snelheid_formatted = f"+{snelheid}%" if snelheid != "0" else "+0%"
+    toonhoogte_formatted = f"+{toonhoogte}Hz" if toonhoogte != "0" else "+0Hz"
     
-    # Validate rate and pitch format
-    if not snelheid.endswith("%"):
-        snelheid = "+0%"
-    if not toonhoogte.endswith("Hz"):
-        toonhoogte = "+0Hz"
+    # Valideer stem
+    geldige_codes = {s["code"] for s in STEMMEN}
+    if stem not in geldige_codes:
+        stem = "nl-NL-FennaNeural"
     
-    pad = genereer_mp3(tekst, stem, snelheid, toonhoogte)
+    pad = genereer_mp3(tekst, stem, snelheid_formatted, toonhoogte_formatted)
     if pad is None:
         return Response("TTS mislukt. Probeer opnieuw met kortere tekst.", status=503)
     
@@ -558,7 +573,7 @@ function setStatus(tekst, type) {
 function buildUrl(tekst) {
   const r = parseInt(document.getElementById('snelheid').value);
   const p = parseInt(document.getElementById('toonhoogte').value);
-  return `/api/tts?t=${encodeURIComponent(tekst)}&s=${huidigeStem}&r=${r>=0?'+':''}${r}%25&p=${p>=0?'+':''}${p}Hz`;
+  return `/api/tts?t=${encodeURIComponent(tekst)}&s=${huidigeStem}&r=${r}&p=${p}`;
 }
 
 // ── SPELEN ────────────────────────────────────────────────────
